@@ -1,6 +1,7 @@
 [project]
 name = "svalbard-crevasse-map"
 version = "0.1.0"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = ["numpy", "pandas", "geopandas", "shapely", "rasterio", "pillow", "tqdm"]
 

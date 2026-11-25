@@ -20,7 +20,7 @@ just check    # ruff + doctests
 | Source | Used for |
 | --- | --- |
 | Zenodo record [23344781](https://doi.org/10.5281/zenodo.23344779): `crevasse_vote_fraction_{year}.tif`, `glacier_trends.csv`, `glacier_annual_area.csv` | Map tiles, glacier panel |
-| RGI 7.0 outlines from the surge database shapefile in `../crevasses_svalbard/input/` | Glacier outlines |
+| Svalbard surge database (Harcourt et al., 2026), [doi:10.5281/zenodo.14229559](https://doi.org/10.5281/zenodo.14229559), pinned to record 23622729 | RGI 7.0 glacier outlines |
 
 ## Outputs (`site/`)
 
@@ -42,3 +42,10 @@ just check    # ruff + doctests
 Plain HTML/JS with Leaflet 1.9.4 from cdnjs; no build step. URL hash keeps
 year (`y`), threshold in models out of 30 (`t`), view (`v`), outlines (`o`)
 and the selected glacier (`g`). Keys: ←/→ year, space play.
+
+## License
+
+The code is MIT licensed (see `LICENSE`). The data products in `site/tiles/`
+and `site/data/` are derived from the crevasse dataset and the surge database,
+both CC BY 4.0; cite them as listed above. The basemap is served by the
+Norwegian Polar Institute under its own terms.
