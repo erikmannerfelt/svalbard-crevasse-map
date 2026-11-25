@@ -291,6 +291,8 @@ function selectGlacier(index, { zoom = false } = {}) {
     writeHash();
     return;
   }
+  retireHint();
+  setHover(null);
   const g = glaciers[index];
   $("g-name").textContent = g.name ?? "Unnamed glacier";
   $("g-id").textContent = g.id;
@@ -500,15 +502,69 @@ async function init() {
   $("data-link").href = `https://doi.org/${meta.zenodoDoi}`;
   $("data-link").textContent = `doi:${meta.zenodoDoi}`;
 
-  try {
-    if (!localStorage.getItem("noticeSeen")) $("notice").hidden = false;
-  } catch {
+  // The disclaimer greets first visits only; it stays one click away under ⓘ.
+  if (!remembered("noticeSeen")) {
     $("notice").hidden = false;
+    remember("noticeSeen");
   }
   map.on("moveend", writeHash);
+  map.on("zoomend", maybeShowHint);
+  maybeShowHint();
   // Fetch outlines (~0.5 MB) once the first view has settled, so the first tap answers at once.
   setTimeout(loadOutlines, 2500);
 }
+
+// ---------- First-visit guidance ----------
+// Both notes retire for good once seen or used, so returning visitors are not nagged.
+// Without storage (private windows) they simply show again next visit.
+function remembered(key) {
+  try { return localStorage.getItem(key) === "1"; } catch { return false; }
+}
+function remember(key) {
+  try { localStorage.setItem(key, "1"); } catch { /* storage unavailable */ }
+}
+// Mouse-driven devices get "Click" and hover outlines; touch devices get "Tap".
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+// Below this zoom most glaciers are a few pixels wide, so the hint would invite missed taps.
+const HINT_MIN_ZOOM = 7;
+function maybeShowHint() {
+  if (!$("hint").hidden || remembered("glacierHintDone") || state.glacier !== null) return;
+  if (map.getZoom() < HINT_MIN_ZOOM) return;
+  $("hint-text").textContent = `${finePointer.matches ? "Click" : "Tap"} a glacier for details`;
+  $("hint").hidden = false;
+}
+function retireHint() {
+  $("hint").hidden = true;
+  remember("glacierHintDone");
+}
+
+// Hovering a glacier (mouse only) shows its outline faintly and a pointer cursor.
+let hoverIndex = null;
+let hoverLayer = null;
+let hoverLatLng = null;
+let hoverFrame = 0;
+function setHover(index) {
+  if (index === state.glacier) index = null;
+  if (index === hoverIndex) return;
+  hoverIndex = index;
+  hoverLayer?.remove();
+  hoverLayer = null;
+  map.getContainer().classList.toggle("over-glacier", index !== null);
+  if (index !== null) {
+    hoverLayer = L.polygon(latLngs(index), {
+      color: "#333399", weight: 1.5, opacity: 0.55, fill: false, interactive: false, renderer: outlineRenderer,
+    }).addTo(map);
+  }
+}
+map.on("mousemove", (e) => {
+  if (!finePointer.matches || !outlines || e.originalEvent.buttons) return;
+  hoverLatLng = e.latlng;
+  hoverFrame ||= requestAnimationFrame(() => {
+    hoverFrame = 0;
+    setHover(glacierAt(hoverLatLng));
+  });
+});
+map.on("mouseout movestart", () => setHover(null));
 
 // ---------- Events ----------
 $("year").addEventListener("input", (e) => { stop(); showYear(+e.target.value); });
@@ -533,10 +589,8 @@ $("opacity").addEventListener("input", (e) => {
 $("panel-close").addEventListener("click", () => selectGlacier(null));
 $("about-btn").addEventListener("click", () => $("about").showModal());
 $("notice-more").addEventListener("click", () => $("about").showModal());
-$("notice-close").addEventListener("click", () => {
-  $("notice").hidden = true;
-  try { localStorage.setItem("noticeSeen", "1"); } catch { /* private mode: show again next visit */ }
-});
+$("notice-close").addEventListener("click", () => { $("notice").hidden = true; });
+$("hint-close").addEventListener("click", retireHint);
 $("about").addEventListener("click", (e) => { if (e.target === $("about")) $("about").close(); });
 map.on("click", async (e) => {
   if (!$("layers").hidden) {

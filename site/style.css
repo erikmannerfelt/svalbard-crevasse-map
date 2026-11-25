@@ -75,6 +75,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border: 0; background: none; font-size: 20px; line-height: 1; color: var(--muted);
 }
 
+/* One-time "tap a glacier" hint, just above the controls. */
+.hint {
+  position: fixed; z-index: 1000; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--controls-h) + 12px);
+  background: var(--ink); color: var(--paper); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 7px 36px 7px 14px; font-size: 13px; white-space: nowrap;
+}
+.hint[hidden] { display: none; }
+.hint .x { color: rgba(255, 255, 255, 0.75); top: 2px; right: 4px; }
+
+/* Pointer over a glacier (mouse only); beats Leaflet's grab cursor. */
+.leaflet-container.leaflet-grab.over-glacier { cursor: pointer; }
+
 /* Bottom controls */
 .controls {
   position: fixed; z-index: 1000; left: 0; right: 0; bottom: 0;
@@ -190,5 +203,7 @@ dialog a { color: var(--line); word-break: break-all; }
   .panel .range { font-size: 13px; }
   .notice { left: 50%; right: auto; transform: translateX(-50%); width: 440px; }
   .leaflet-control-zoom { display: block; }
+  /* Clear of the floating controls card. */
+  .hint { bottom: 150px; }
   .leaflet-bottom { bottom: 0; }
 }
