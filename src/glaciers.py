@@ -103,7 +103,7 @@ def build_glaciers(force_redo: settings.ForceRedo = False) -> tuple[Path, Path]:
         raise RuntimeError(f"Annual table years {sorted(annual.year.unique())} != {settings.YEARS}")
     by_glacier = annual.groupby("rgi_id")
 
-    database = gpd.read_file(f"zip://{settings.RGI_SOURCE}".replace(".zip/", ".zip!"))
+    database = gpd.read_file(f"zip://{zenodo.surge_database()}!{settings.SURGE_DB_MEMBER}")
     database = database.set_index("rgi_id").loc[trends.rgi_id]
     if database.geom_type.ne("Polygon").any():
         raise RuntimeError("Expected single-part RGI7 polygons; the outline encoding assumes it")
