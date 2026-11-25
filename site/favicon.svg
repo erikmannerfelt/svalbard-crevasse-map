@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ice tile with an en-echelon set of crevasses, colored along the maps' YlOrRd scale. -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13" fill="#f2f7fa" stroke="#333333" stroke-width="3"/>
+  <path d="M7 25 Q20 9 40 7 Q30 21 7 25 Z" fill="#feb24c"/>
+  <path d="M9 43 Q27 22 52 17 Q39 37 9 43 Z" fill="#fc4e2a"/>
+  <path d="M19 58 Q35 40 57 33 Q47 52 19 58 Z" fill="#800026"/>
+</svg>
