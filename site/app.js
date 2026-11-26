@@ -303,7 +303,7 @@ function selectGlacier(index, { zoom = false } = {}) {
   range.title = "5–95% across the 30 models";
   range.textContent = `(${fmtRate(g.slopeLow)} to ${fmtRate(g.slopeHigh)})`;
   trend.append(range);
-  const rows = [["Area", `${fmt(g.area)} km²`], ["Trend", trend], ["Surges", surgeText(g)]];
+  const rows = [["Glacier area", `${fmt(g.area)} km²`], ["Crevasse trend", trend], ["Surges", surgeText(g)]];
   $("g-facts").replaceChildren(...rows.flatMap(([k, v]) => {
     const dt = document.createElement("dt");
     dt.textContent = k;
@@ -337,7 +337,7 @@ function panelPadding() {
 
 // Timeseries in the style of the paper's panels: median line with points, 5–95% band.
 function drawChart(g) {
-  const W = 320, H = 156, m = { l: 40, r: 16, t: 16, b: 20 };
+  const W = 320, H = 170, m = { l: 46, r: 16, t: 10, b: 20 };
   const years = meta.years;
   const ymax = Math.max(...g.high, 1e-3) * 1.08;
   const x = (i) => m.l + (i / (years.length - 1)) * (W - m.l - m.r);
@@ -354,7 +354,10 @@ function drawChart(g) {
     svg.append(el("line", { x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: "#dddddd", "stroke-width": 0.5 }));
     svg.append(el("text", { x: m.l - 4, y: y(t) + 3, "text-anchor": "end", fill: "#333" }, formatTick(t)));
   }
-  svg.append(el("text", { x: m.l - 4, y: 9, "text-anchor": "end", fill: "#6b6b6b" }, "km²"));
+  const yMid = (m.t + H - m.b) / 2;
+  svg.append(el("text", {
+    x: 10, y: yMid, transform: `rotate(-90 10 ${yMid})`, "text-anchor": "middle", fill: "#6b6b6b",
+  }, "Visible crevassing (km²)"));
   const iCur = years.indexOf(state.year);
   svg.append(el("line", {
     x1: x(iCur), x2: x(iCur), y1: m.t, y2: H - m.b, stroke: "#333399", "stroke-width": 1, "stroke-dasharray": "3 2",
